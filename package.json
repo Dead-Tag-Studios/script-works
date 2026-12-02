@@ -1,0 +1,13 @@
+{
+	"name": "studio.deadtag.scriptworks",
+	"version": "1.0.0",
+	"displayName": "Script Works",
+	"description": "Useful scripting utilities and helpers.",
+	"unity": "6000.0",
+	"unityRelease": "85f2",
+	"author": {
+		"name": "Dead Tag Studios",
+		"url": "https://deadtag.studio/"
+	},
+	"keywords": ["script", "scripting", "tool", "developer", "utility"]
+}

@@ -1,0 +1,122 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace ScriptWorks
+{
+	[DefaultExecutionOrder(-500)]
+	public class LightCuller : MonoBehaviour
+	{
+		// General
+		private CullingGroup cullingGroup;
+		private int lightCount;
+	
+		// Collections
+		private CullableLight[] lights;
+		private BoundingSphere[] boundingSpheres;
+		private LightShadows[] shadowTypes;
+	
+		// Settings
+		private const int baseLightCount = 16;
+		private const float shadowDistance = 15f;
+		private const float lightDistance = 30f;
+	
+		private void Awake()
+		{
+			// Allocate data
+			lights = new CullableLight[baseLightCount];
+			boundingSpheres = new BoundingSphere[baseLightCount];
+			shadowTypes = new LightShadows[baseLightCount];
+			
+			// Initialize light culling
+			cullingGroup = new CullingGroup();
+			cullingGroup.SetBoundingDistances(new[] { shadowDistance, lightDistance });
+			cullingGroup.onStateChanged = OnStateChanged;
+		}
+
+		public void SetCamera(Camera camera)
+		{
+			cullingGroup.targetCamera = camera;
+			cullingGroup.SetDistanceReferencePoint(camera.transform);
+		}
+
+		public async void Add(CullableLight cullableLight)
+		{
+			// TEMPORARY
+			// This wait is a temporary solution for a quirk of the generation system.
+			// In the future, generation will not be done by instantiating prefabs.
+			// So all room will come in at the right time, and we can remove this needless wait.
+			await Awaitable.WaitForSecondsAsync(1f);
+			if (cullableLight == null) return;
+			
+			// Check if a resize is necessary
+			if (lightCount == lights.Length)
+			{
+				int newLightCount = lights.Length * 2;
+				Array.Resize(ref lights, newLightCount);
+				Array.Resize(ref boundingSpheres, newLightCount);
+				Array.Resize(ref shadowTypes, newLightCount);
+			}
+			
+			// Populate light data
+			lights[lightCount] = cullableLight;
+			boundingSpheres[lightCount] = cullableLight.GetBoundingSphere();
+			shadowTypes[lightCount] = cullableLight.ShadowState;
+			lightCount++;
+		
+			// Update light data
+			cullingGroup.SetBoundingSpheres(boundingSpheres);
+			cullingGroup.SetBoundingSphereCount(lightCount);
+		}
+
+		public void TryRemove(CullableLight cullableLight)
+		{
+			// Loop through lights
+			for (int lightIndex = lightCount - 1; lightIndex >= 0; lightIndex--)
+			{
+				// Try to remove light if it matches
+				CullableLight currentLight = lights[lightIndex];
+				if (currentLight == cullableLight)
+				{
+					RemoveAt(lightIndex);
+					return;
+				}
+			}
+		}
+
+		public void RemoveAt(int index)
+		{
+			// Move light from end of list
+			int lastIndex = lightCount - 1;
+			lights[index] = lights[lastIndex];
+			boundingSpheres[index] = boundingSpheres[lastIndex];
+			shadowTypes[index] = shadowTypes[lastIndex];
+			
+			// Clear slot
+			lights[lastIndex] = null;
+			lightCount--;
+			
+			// Update culling group
+			cullingGroup.SetBoundingSpheres(boundingSpheres);
+			cullingGroup.SetBoundingSphereCount(lightCount);
+		}
+
+		private void OnStateChanged(CullingGroupEvent cullingEvent)
+		{
+			// Get light
+			int lightIndex = cullingEvent.index;
+			CullableLight updatedLight = lights[lightIndex];
+			int distanceBand = cullingEvent.currentDistance;
+
+			// Update light state
+			bool lightEnabled = distanceBand < 2;
+			LightShadows shadowState = distanceBand == 0 ? shadowTypes[lightIndex] : LightShadows.None;
+			updatedLight.SetState(lightEnabled, shadowState);
+		}
+
+		private void OnDestroy()
+		{
+			cullingGroup.Dispose();
+		}
+	}
+}
