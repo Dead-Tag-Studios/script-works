@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace ScriptWorks
+namespace DeadTag.ScriptWorks
 {
     public class PlaceInContainer : MonoBehaviour
     {

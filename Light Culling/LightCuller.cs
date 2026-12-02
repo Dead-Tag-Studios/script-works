@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace ScriptWorks
+namespace DeadTag.ScriptWorks
 {
 	[DefaultExecutionOrder(-500)]
 	public class LightCuller : MonoBehaviour

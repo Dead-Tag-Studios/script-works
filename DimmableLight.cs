@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace ScriptWorks
+namespace DeadTag.ScriptWorks
 {
 	[RequireComponent(typeof(Light))]
 	public class DimmableLight : MonoBehaviour

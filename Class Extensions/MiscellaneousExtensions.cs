@@ -2,7 +2,7 @@
 using UnityEngine;
 using UnityEngine.Animations;
 
-namespace ScriptWorks
+namespace DeadTag.ScriptWorks
 {
 	public static class MiscellaneousExtensions
 	{

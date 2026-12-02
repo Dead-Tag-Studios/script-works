@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace ScriptWorks
+namespace DeadTag.ScriptWorks
 {
     [Serializable]
     public class WeightedItem<ItemType>

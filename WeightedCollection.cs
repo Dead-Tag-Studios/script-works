@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace ScriptWorks
+namespace DeadTag.ScriptWorks
 {
 	[Serializable]
 	public class WeightedCollection<ItemType> : IEnumerable<ItemType>, ISerializationCallbackReceiver

@@ -1,7 +1,7 @@
 ﻿using System;
 using UnityEngine;
 
-namespace ScriptWorks
+namespace DeadTag.ScriptWorks
 {
 	[Serializable]
 	public struct MaterialItem

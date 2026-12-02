@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace DeadTag.ConsoleHero.SimpleComponents
+namespace DeadTag.ScriptWorks
 {
     public static class UIExtensions
     {

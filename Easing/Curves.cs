@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-namespace ScriptWorks
+namespace DeadTag.ScriptWorks
 {
 	public static class Curves
 	{

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-namespace ScriptWorks
+namespace DeadTag.ScriptWorks
 {
 	[DefaultExecutionOrder(-1000)]
     public class Singleton : MonoBehaviour

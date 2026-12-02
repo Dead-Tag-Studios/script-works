@@ -2,7 +2,7 @@
 using System.Threading;
 using UnityEngine;
 
-namespace ScriptWorks
+namespace DeadTag.ScriptWorks
 {
 	public static class EaserExtensions
 	{
