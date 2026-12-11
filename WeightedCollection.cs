@@ -16,6 +16,7 @@ namespace DeadTag.ScriptWorks
 		public int Count => items.Count;
 		public float TotalWeight { get; private set; }
 		private Seed Seed => seed ??= new Seed();
+		public List<WeightedItem<ItemType>> Items => items;
 
 		public WeightedCollection()
 		{
