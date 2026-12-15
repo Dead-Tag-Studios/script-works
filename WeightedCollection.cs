@@ -1,12 +1,13 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace DeadTag.ScriptWorks
 {
 	[Serializable]
-	public class WeightedCollection<ItemType> : IEnumerable<ItemType>, ISerializationCallbackReceiver
+	public class WeightedCollection<ItemType> : IEnumerable<ItemType>
 	{
 		// General
 		[SerializeField] private List<WeightedItem<ItemType>> items = new();
@@ -14,9 +15,8 @@ namespace DeadTag.ScriptWorks
 
 		// Interface
 		public int Count => items.Count;
-		public float TotalWeight { get; private set; }
 		private Seed Seed => seed ??= new Seed();
-		public List<WeightedItem<ItemType>> Items => items;
+		public IReadOnlyList<WeightedItem<ItemType>> Items => items;
 
 		public WeightedCollection()
 		{
@@ -28,19 +28,9 @@ namespace DeadTag.ScriptWorks
 			this.seed = seed;
 		}
 
-		public void OnAfterDeserialize()
-		{
-			TotalWeight = 0;
-			foreach (WeightedItem<ItemType> weightedItem in items)
-				TotalWeight += weightedItem.Weight;
-		}
-
-		public void OnBeforeSerialize() { }
-
 		public void Add(ItemType item, float weight)
 		{
 			WeightedItem<ItemType> weightedItem = new(item, weight);
-			TotalWeight += weight;
 			items.Add(weightedItem);
 		}
 
@@ -51,7 +41,6 @@ namespace DeadTag.ScriptWorks
 			WeightedItem<ItemType> weightedItem = items[itemIndex];
 
 			// Pop item
-			TotalWeight -= weightedItem.Weight;
 			items.RemoveAt(itemIndex);
 			return weightedItem.Item;
 		}
@@ -62,10 +51,13 @@ namespace DeadTag.ScriptWorks
 			return items[itemIndex].Item;
 		}
 
+		public float GetTotalWeight() => items.Sum(item => item.Weight);
+
 		public int GetRandomIndex()
 		{
 			// Get random position
-			float weightedPosition = Seed.NextFloat(0, TotalWeight);
+			float totalWeight = GetTotalWeight();
+			float weightedPosition = Seed.NextFloat(0, totalWeight);
 			
 			// Initialize loop
 			int itemIndex;
