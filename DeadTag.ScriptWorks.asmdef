@@ -1,6 +1,6 @@
 {
-    "name": "ScriptWorks",
-    "rootNamespace": "ScriptWorks",
+    "name": "DeadTag.ScriptWorks",
+    "rootNamespace": "DeadTag.ScriptWorks",
     "references": [],
     "includePlatforms": [],
     "excludePlatforms": [],
