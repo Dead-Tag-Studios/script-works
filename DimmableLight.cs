@@ -12,7 +12,7 @@ namespace DeadTag.ScriptWorks
 		
 		private Light light;
 		private float baseIntensity;
-		private float brightness;
+		private float brightness = 1f;
 		private static readonly int shaderBrightnessID = Shader.PropertyToID("_Brightness");
 		
 		private void Awake()

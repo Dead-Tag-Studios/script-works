@@ -6,6 +6,8 @@ namespace DeadTag.ScriptWorks
 	[RequireComponent(typeof(Light))]
 	public class CullableLight : MonoBehaviour
 	{
+		[SerializeField] private bool disableOnAwake;
+		
 		public Light Source { get; private set; }
 		public LightShadows ShadowState => Source.shadows;
 		
@@ -14,7 +16,7 @@ namespace DeadTag.ScriptWorks
 		private void Awake()
 		{
 			Source = GetComponent<Light>();
-			Source.enabled = false;
+			if (disableOnAwake) Source.enabled = false;
 		}
 
 		private void OnEnable()

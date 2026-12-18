@@ -42,13 +42,6 @@ namespace DeadTag.ScriptWorks
 
 		public async void Add(CullableLight cullableLight)
 		{
-			// TEMPORARY
-			// This wait is a temporary solution for a quirk of the generation system.
-			// In the future, generation will not be done by instantiating prefabs.
-			// So all room will come in at the right time, and we can remove this needless wait.
-			await Awaitable.WaitForSecondsAsync(1f);
-			if (cullableLight == null) return;
-			
 			// Check if a resize is necessary
 			if (lightCount == lights.Length)
 			{
