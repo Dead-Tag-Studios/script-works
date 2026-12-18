@@ -10,28 +10,37 @@ namespace DeadTag.ScriptWorks
 		// General
 		private CullingGroup cullingGroup;
 		private int lightCount;
-	
+
 		// Collections
 		private CullableLight[] lights;
 		private BoundingSphere[] boundingSpheres;
 		private LightShadows[] shadowTypes;
-	
+
 		// Settings
 		private const int baseLightCount = 16;
 		private const float shadowDistance = 15f;
 		private const float lightDistance = 30f;
-	
+
 		private void Awake()
 		{
 			// Allocate data
 			lights = new CullableLight[baseLightCount];
 			boundingSpheres = new BoundingSphere[baseLightCount];
 			shadowTypes = new LightShadows[baseLightCount];
-			
+
 			// Initialize light culling
 			cullingGroup = new CullingGroup();
 			cullingGroup.SetBoundingDistances(new[] { shadowDistance, lightDistance });
 			cullingGroup.onStateChanged = OnStateChanged;
+		}
+
+		public void RefreshPositions()
+		{
+			for (int lightIndex = 0; lightIndex < lightCount; lightIndex++)
+			{
+				CullableLight cullableLight = lights[lightIndex];
+				boundingSpheres[lightIndex] = cullableLight.GetBoundingSphere();
+			}
 		}
 
 		public void SetCamera(Camera camera)
@@ -40,7 +49,7 @@ namespace DeadTag.ScriptWorks
 			cullingGroup.SetDistanceReferencePoint(camera.transform);
 		}
 
-		public async void Add(CullableLight cullableLight)
+		public void Add(CullableLight cullableLight)
 		{
 			// Check if a resize is necessary
 			if (lightCount == lights.Length)
@@ -92,19 +101,27 @@ namespace DeadTag.ScriptWorks
 			// Update culling group
 			cullingGroup.SetBoundingSpheres(boundingSpheres);
 			cullingGroup.SetBoundingSphereCount(lightCount);
+			
+			// Update state of light now in place
+			int distanceBand = cullingGroup.GetDistance(index);
+			UpdateState(index, distanceBand);
 		}
 
 		private void OnStateChanged(CullingGroupEvent cullingEvent)
 		{
 			// Get light
 			int lightIndex = cullingEvent.index;
-			CullableLight updatedLight = lights[lightIndex];
 			int distanceBand = cullingEvent.currentDistance;
 
 			// Update light state
+			UpdateState(lightIndex, distanceBand);
+		}
+
+		private void UpdateState(int index, int distanceBand)
+		{
 			bool lightEnabled = distanceBand < 2;
-			LightShadows shadowState = distanceBand == 0 ? shadowTypes[lightIndex] : LightShadows.None;
-			updatedLight.SetState(lightEnabled, shadowState);
+			LightShadows shadowState = distanceBand == 0 ? shadowTypes[index] : LightShadows.None;
+			lights[index].SetState(lightEnabled, shadowState);
 		}
 
 		private void OnDestroy()
