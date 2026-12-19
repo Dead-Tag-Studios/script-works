@@ -103,6 +103,7 @@ namespace DeadTag.ScriptWorks
 			cullingGroup.SetBoundingSphereCount(lightCount);
 			
 			// Update state of light now in place
+			if (index == lightCount) return;
 			int distanceBand = cullingGroup.GetDistance(index);
 			UpdateState(index, distanceBand);
 		}
